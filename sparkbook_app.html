@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SparkBook</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --spark-yellow: #FFD93D;
+    --spark-orange: #FF6B35;
+    --spark-green: #4CAF50;
+    --spark-blue: #4A90D9;
+    --spark-purple: #7C5CBF;
+    --spark-red: #FF4757;
+    --spark-cream: #FFF8F0;
+    --spark-dark: #1A1A2E;
+    --spark-gray: #6B7280;
+    --spark-light: #F3F4F6;
+    --streak-color: #FF6B35;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #FAFAF8;
+    color: var(--spark-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    border-bottom: 2px solid #F0EDE8;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo img {
+    height: 56px;
+    width: auto;
+    display: block;
+    padding-bottom: 4px;
+    animation: logoFloat 3s ease-in-out infinite;
+    transition: transform 0.2s ease;
+  }
+
+  .logo img:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+
+  .logo span { color: var(--spark-orange); font-style: italic; }
+ 
+  @keyframes logoFloat {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-1.5px); }
+    100% { transform: translateY(0px); }
+  }
+
+  .nav-stats {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--spark-light);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .stat-pill .icon { font-size: 15px; }
+  .streak { color: var(--streak-color); }
+  .xp { color: var(--spark-purple); }
+  .hearts { color: var(--spark-red); }
+
+  .xp-section {
+    padding: 12px 1.5rem;
+    background: white;
+    border-bottom: 1px solid #F0EDE8;
+  }
+
+  .xp-bar-track {
+    height: 10px;
+    background: #E8E8E8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--spark-yellow), var(--spark-orange));
+    border-radius: 10px;
+    transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .xp-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--spark-gray);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .screen { display: none; padding: 1.5rem; max-width: 680px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  .welcome-card {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .welcome-card::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255,109,53,0.15);
+    border-radius: 50%;
+  }
+
+  .welcome-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .welcome-card p { font-size: 13px; opacity: 0.7; }
+
+  .daily-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--spark-orange);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .prompt-card {
+    background: white;
+    border-radius: 20px;
+    border: 2px solid #F0EDE8;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .prompt-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+
+  .artwork-banner {
+    height: 140px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .artwork-canvas { width: 100%; height: 100%; }
+
+  .artwork-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: white;
+    padding: 10px 14px 10px;
+  }
+
+  .artist-tag {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .artwork-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .prompt-body { padding: 14px; }
+
+  .prompt-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--spark-dark);
+    margin-bottom: 12px;
+  }
+
+  .prompt-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tag-row { display: flex; gap: 6px; }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--spark-light);
+    color: var(--spark-gray);
+  }
+
+  .tag.blue { background: #EBF4FF; color: #2563EB; }
+  .tag.purple { background: #F3EEFF; color: #7C3AED; }
+  .tag.yellow { background: #FFFBEB; color: #B45309; }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--spark-orange);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+
+  .start-btn:hover { background: #e85a25; transform: scale(1.04); }
+  .start-btn:active { transform: scale(0.97); }
+
+  .achievements-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .achievement {
+    background: white;
+    border-radius: 16px;
+    border: 2px solid #F0EDE8;
+    padding: 12px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .achievement:hover { transform: scale(1.03); }
+  .achievement .ach-icon { font-size: 24px; margin-bottom: 4px; }
+  .achievement .ach-name { font-size: 11px; font-weight: 800; color: var(--spark-dark); }
+  .achievement .ach-desc { font-size: 10px; color: var(--spark-gray); margin-top: 1px; }
+  .achievement.locked { opacity: 0.4; }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--spark-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1.25rem;
+  }
+
+  .step-dot {
+    height: 6px;
+    flex: 1;
+    background: #E8E8E8;
+    border-radius: 10px;
+    transition: background 0.4s;
+  }
+
+  .step-dot.active { background: var(--spark-orange); }
+  .step-dot.done { background: var(--spark-green); }
+
+  .reference-box {
+    background: white;
+    border-radius: 16px;
+    border: 2px solid #F0EDE8;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .reference-header {
+    padding: 10px 14px;
+    background: #FFFBF5;
+    border-bottom: 1px solid #F0EDE8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .reference-header h3 { font-size: 13px; font-weight: 800; color: var(--spark-dark); }
+
+  .ref-canvas-wrap {
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .ref-artwork {
+    width: 90px;
+    height: 90px;
+    border-radius: 10px;
+    border: 2px solid #E8E8E8;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ref-artwork canvas { width: 100%; height: 100%; }
+
+  .technique-list { flex: 1; }
+
+  .technique-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--spark-dark);
+    line-height: 1.4;
+  }
+
+  .technique-item .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--spark-orange);
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .upload-area {
+    border: 2.5px dashed #D1D5DB;
+    border-radius: 16px;
+    padding: 2rem 1rem;
+    text-align: center;
+    background: #FAFAF8;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  .upload-area:hover { border-color: var(--spark-orange); background: #FFF8F0; }
+  .upload-icon { font-size: 32px; margin-bottom: 8px; }
+  .upload-text { font-size: 14px; font-weight: 700; color: var(--spark-dark); margin-bottom: 3px; }
+  .upload-sub { font-size: 12px; color: var(--spark-gray); }
+
+  .uploaded-preview {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #E8E8E8;
+    margin-bottom: 1rem;
+    display: none;
+    position: relative;
+  }
+
+  .uploaded-preview canvas { width: 100%; display: block; }
+
+  .preview-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--spark-green);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+  }
+
+  .action-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .action-btn:active { transform: scale(0.98); }
+  .action-btn.primary { background: var(--spark-orange); color: white; }
+  .action-btn.secondary { background: white; color: var(--spark-dark); border: 2px solid #E8E8E8; }
+  .action-btn.success { background: var(--spark-green); color: white; }
+  .action-btn.disabled { background: #E8E8E8; color: #9CA3AF; cursor: not-allowed; }
+  .action-btn.disabled:hover { transform: none; filter: none; }
+
+  .feedback-header { text-align: center; margin-bottom: 1.5rem; }
+
+  .score-circle-wrap {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 10px;
+  }
+
+  .score-circle-wrap svg { transform: rotate(-90deg); }
+
+  .score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-num { font-size: 26px; font-weight: 900; color: var(--spark-orange); line-height: 1; }
+  .score-label { font-size: 10px; font-weight: 700; color: var(--spark-gray); text-transform: uppercase; }
+
+  .feedback-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--spark-dark);
+    margin-bottom: 4px;
+  }
+
+  .feedback-sub { font-size: 13px; color: var(--spark-gray); }
+
+  .comparison-section {
+    background: white;
+    border-radius: 20px;
+    border: 2px solid #F0EDE8;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .comparison-header {
+    padding: 12px 16px;
+    background: #FFFBF5;
+    border-bottom: 1px solid #F0EDE8;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--spark-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+
+  .comparison-col { padding: 12px; }
+  .comparison-col:first-child { border-right: 1px solid #F0EDE8; }
+
+  .comparison-col-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--spark-gray);
+    margin-bottom: 8px;
+  }
+
+  .comparison-col canvas { width: 100%; border-radius: 10px; display: block; }
+
+  .improvement-canvas-wrap { position: relative; border-radius: 10px; overflow: hidden; }
+
+  .annotation-label {
+    position: absolute;
+    background: var(--spark-orange);
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .feedback-cards { margin-bottom: 1rem; }
+
+  .feedback-item {
+    background: white;
+    border-radius: 16px;
+    border: 2px solid #F0EDE8;
+    padding: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: transform 0.2s;
+    cursor: pointer;
+  }
+
+  .feedback-item:hover { transform: translateX(3px); }
+
+  .feedback-item-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .feedback-item-icon.good { background: #F0FDF4; }
+  .feedback-item-icon.improve { background: #FFF7ED; }
+  .feedback-item-icon.tip { background: #EFF6FF; }
+
+  .feedback-item-content { flex: 1; }
+
+  .feedback-item-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--spark-dark);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .score-badge.good { background: #D1FAE5; color: #065F46; }
+  .score-badge.mid { background: #FEF3C7; color: #92400E; }
+  .score-badge.low { background: #FEE2E2; color: #991B1B; }
+
+  .feedback-item-text { font-size: 12px; color: var(--spark-gray); line-height: 1.5; }
+
+  .improved-section {
+    background: linear-gradient(135deg, #F0FDF4, #ECFDF5);
+    border: 2px solid #A7F3D0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .improved-header {
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.6);
+    border-bottom: 1px solid #A7F3D0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #065F46;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .improved-canvas-wrap { padding: 12px; position: relative; }
+  .improved-canvas-wrap canvas { width: 100%; border-radius: 12px; display: block; }
+
+  .delta-badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: var(--spark-green);
+    color: white;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .tip-highlight { margin: 0 12px 12px; background: rgba(255,255,255,0.7); border-radius: 12px; padding: 10px 12px; }
+  .tip-highlight-title { font-size: 12px; font-weight: 800; color: #065F46; margin-bottom: 6px; }
+
+  .tip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #065F46;
+    margin-bottom: 4px;
+  }
+
+  .tip-row span:first-child { font-size: 13px; }
+
+  .progress-row {
+    background: white;
+    border-radius: 14px;
+    border: 2px solid #F0EDE8;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-label { font-size: 13px; font-weight: 700; flex: 0 0 80px; color: var(--spark-dark); }
+
+  .progress-bar-track {
+    flex: 1;
+    height: 8px;
+    background: #F0EDE8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill { height: 100%; border-radius: 10px; transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .progress-pct { font-size: 12px; font-weight: 800; color: var(--spark-gray); flex: 0 0 32px; text-align: right; }
+
+  .xp-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--spark-purple);
+    opacity: 0;
+    transition: none;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--spark-gray);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-tab:hover {
+    background: #FFF8F0;
+    color: var(--spark-orange);
+  }
+
+  .nav-tab.active {
+    background: #FFF1E8;
+    color: var(--spark-orange);
+  }
+
+  .profile-card {
+    background: white;
+    border-radius: 20px;
+    border: 2px solid #F0EDE8;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1rem;
+  }
+
+  .profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--spark-orange), #ff8b42);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .profile-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--spark-dark);
+  }
+
+  .profile-handle {
+    font-size: 12px;
+    color: var(--spark-gray);
+    margin-top: 2px;
+  }
+
+  .profile-bio {
+    font-size: 13px;
+    color: var(--spark-dark);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .profile-stat-box {
+    background: #FAFAF8;
+    border: 2px solid #F0EDE8;
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .profile-stat-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--spark-orange);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .profile-stat-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--spark-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .profile-list-card {
+    background: white;
+    border-radius: 16px;
+    border: 2px solid #F0EDE8;
+    padding: 6px 14px;
+    margin-bottom: 1rem;
+  }
+
+  .profile-list-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #F0EDE8;
+    font-size: 13px;
+    color: var(--spark-dark);
+  }
+
+  .profile-list-row:last-child {
+    border-bottom: none;
+  }
+
+  @media (max-width: 700px) {
+    .nav {
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .nav-right {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .profile-stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-list-row {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+
+  .challenge-archive {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .archive-card {
+    background: white;
+    border-radius: 16px;
+    border: 2px solid #F0EDE8;
+    padding: 14px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  }
+
+  .archive-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    border-color: #e7ddd1;
+  }
+
+  .archive-type-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .archive-type-badge.photography {
+    background: #EEF6FF;
+    color: #2563EB;
+  }
+
+  .archive-type-badge.design {
+    background: #FFF4E8;
+    color: #C2410C;
+  }
+
+  .archive-type-badge.writing {
+    background: #F4F0FF;
+    color: #7C3AED;
+  }
+
+  .archive-type-badge.art {
+    background: #FFF8E8;
+    color: #B45309;
+  }
+
+  .archive-type-badge.crafts {
+    background: #ECFDF5;
+    color: #047857;
+  }
+
+  .archive-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--spark-dark);
+    margin-bottom: 6px;
+  }
+
+  .archive-desc {
+    font-size: 13px;
+    color: var(--spark-gray);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .archive-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--spark-gray);
+  }
+
+  .archive-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .archive-achievement {
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .achievement-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tooltip-text {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: 220px;
+    background: var(--spark-dark);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    z-index: 20;
+  }
+
+  .tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: var(--spark-dark) transparent transparent transparent;
+  }
+
+  .achievement-tooltip:hover .tooltip-text {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--spark-dark);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 10000;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .celebration { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
+  .confetti-piece { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: confetti-fall 2.5s forwards; }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @keyframes xp-float {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-60px) scale(1.5); opacity: 0; }
+  }
+
+  @media (max-width: 500px) {
+    .nav-stats .stat-pill:nth-child(3) { display: none; }
+    .achievements-row { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo" onclick="goHome()" style="cursor: pointer;">
+    <img src="logo.png" alt="Sparkbook Logo">
+  </div>
+
+  <div class="nav-right">
+    <div class="nav-links">
+      <button class="nav-tab active" id="tab-home" onclick="goHome()">Home</button>
+      <button class="nav-tab" id="tab-profile" onclick="goToProfile()">Profile</button>
+    </div>
+
+    <div class="nav-stats">
+      <div class="stat-pill streak">
+        <span class="icon">🔥</span>
+        <span id="streak-count">7</span>
+      </div>
+      <div class="stat-pill xp">
+        <span class="icon">⚡</span>
+        <span id="xp-count">340</span>
+      </div>
+      <div class="stat-pill hearts">
+        <span class="icon">❤️</span>
+        <span id="hearts-count">4</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="xp-section">
+  <div class="xp-label">
+    <span>Level 3 — Apprentice Artist</span>
+    <span>340 / 500 XP</span>
+  </div>
+  <div class="xp-bar-track">
+    <div class="xp-bar-fill" id="xp-bar" style="width: 68%;"></div>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screen-home">
+  <div class="welcome-card">
+    <div class="daily-badge">✨ Day 7 Streak</div>
+    <h2>Good morning, Alex! 👋</h2>
+    <p>Your daily challenge is waiting. 10 minutes to spark creativity.</p>
+  </div>
+
+  <div class="section-title">Today's Challenge</div>
+  <div class="prompt-card" onclick="goToPrompt()">
+    <div class="artwork-banner">
+      <canvas class="artwork-canvas" id="vangogh-preview" width="680" height="280"></canvas>
+      <div class="artwork-overlay">
+        <div class="artist-tag">Vincent van Gogh · 1889</div>
+        <div class="artwork-title">The Starry Night</div>
+      </div>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-text">Draw your water bottle using Van Gogh's swirling brushstroke technique and expressive colour palette</div>
+      <div class="prompt-meta">
+        <div class="tag-row">
+          <span class="tag blue">Post-Impressionism</span>
+          <span class="tag yellow">+50 XP</span>
+          <span class="tag purple">~10 min</span>
+        </div>
+        <button class="start-btn" onclick="event.stopPropagation(); goToPrompt()">Start →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top: 1.25rem;">Achievements</div>
+  <div class="achievements-row">
+    <div class="achievement">
+      <div class="ach-icon">🎨</div>
+      <div class="ach-name">First Stroke</div>
+      <div class="ach-desc">Completed first prompt</div>
+    </div>
+    <div class="achievement">
+      <div class="ach-icon">🔥</div>
+      <div class="ach-name">Week Warrior</div>
+      <div class="ach-desc">7-day streak</div>
+    </div>
+    <div class="achievement locked">
+      <div class="ach-icon">📝</div>
+      <div class="ach-name">Overcome Writer's Block</div>
+      <div class="ach-desc">Write over 3000 words total</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top: 1.25rem;">Your Skills</div>
+  <div class="progress-row">
+    <div class="progress-label">Colour</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width: 65%; background: var(--spark-orange);"></div></div>
+    <div class="progress-pct">65%</div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-label">Composition</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width: 48%; background: var(--spark-purple);"></div></div>
+    <div class="progress-pct">48%</div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-label">Technique</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width: 30%; background: var(--spark-blue);"></div></div>
+    <div class="progress-pct">30%</div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-label">Style Match</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width: 55%; background: var(--spark-green);"></div></div>
+    <div class="progress-pct">55%</div>
+  </div>
+</div>
+
+<!-- PROMPT / UPLOAD SCREEN -->
+<div class="screen" id="screen-prompt">
+  <div class="step-indicator">
+    <div class="step-dot done" id="step1"></div>
+    <div class="step-dot active" id="step2"></div>
+    <div class="step-dot" id="step3"></div>
+  </div>
+
+  <div class="reference-box">
+    <div class="reference-header">
+      <h3>Study the Reference</h3>
+      <span style="font-size: 11px; color: var(--spark-gray);">Look at these techniques</span>
+    </div>
+    <div class="ref-canvas-wrap">
+      <div class="ref-artwork">
+        <canvas id="ref-small" width="180" height="180"></canvas>
+      </div>
+      <div class="technique-list">
+        <div class="technique-item"><div class="dot"></div><span><strong>Swirling strokes</strong> — long curved marks that flow like wind</span></div>
+        <div class="technique-item"><div class="dot"></div><span><strong>Bold outlines</strong> — dark contour lines around the object</span></div>
+        <div class="technique-item"><div class="dot"></div><span><strong>Vivid contrast</strong> — cobalt blues against warm yellows</span></div>
+        <div class="technique-item"><div class="dot"></div><span><strong>Textured depth</strong> — overlapping short dashes for volume</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #FFF8F0; border-radius: 14px; padding: 12px 14px; margin-bottom: 1rem; border: 2px solid #FDEBD0;">
+    <div style="font-size: 12px; font-weight: 800; color: #B45309; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Your Challenge</div>
+    <div style="font-size: 15px; font-weight: 600; color: var(--spark-dark); line-height: 1.5;">Draw your water bottle using Van Gogh's swirling brushstroke technique and expressive colour palette</div>
+  </div>
+
+  <div class="upload-area" id="upload-area" onclick="simulateUpload()">
+    <div class="upload-icon">🖼️</div>
+    <div class="upload-text">Take a photo of your drawing</div>
+    <div class="upload-sub">or click to upload</div>
+  </div>
+
+  <div class="uploaded-preview" id="uploaded-preview">
+    <canvas id="user-drawing" width="640" height="400"></canvas>
+    <div class="preview-badge">Drawing uploaded ✓</div>
+  </div>
+
+  <button class="action-btn primary disabled" id="analyze-btn" onclick="goToFeedback()">
+    Get AI Feedback →
+  </button>
+  <button class="action-btn secondary" style="margin-top: 8px;" onclick="goHome()">← Back</button>
+</div>
+
+<!-- FEEDBACK SCREEN -->
+<div class="screen" id="screen-feedback">
+  <div class="feedback-header">
+    <div class="score-circle-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="47" fill="none" stroke="#F0EDE8" stroke-width="8"/>
+        <circle cx="55" cy="55" r="47" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
+          stroke-dasharray="295" stroke-dashoffset="89" stroke-linecap="round"
+          id="score-arc" style="transition: stroke-dashoffset 1.5s ease;"/>
+        <defs>
+          <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFD93D"/>
+            <stop offset="100%" stop-color="#FF6B35"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-text">
+        <div class="score-num" id="final-score">72</div>
+        <div class="score-label">Score</div>
+      </div>
+    </div>
+    <div class="feedback-title">Nice work, Alex! 🎉</div>
+    <div class="feedback-sub">You captured Van Gogh's energy — here's how to level up</div>
+  </div>
+
+  <div class="comparison-section">
+    <div class="comparison-header">🔍 Visual comparison</div>
+    <div class="comparison-grid">
+      <div class="comparison-col">
+        <div class="comparison-col-label">Your drawing</div>
+        <div class="improvement-canvas-wrap" id="before-wrap">
+          <canvas id="before-canvas" width="280" height="300"></canvas>
+          <div class="annotation-label" style="top: 30%; left: 5%;">Stroke direction ↗</div>
+          <div class="annotation-label" style="top: 62%; right: 5%;">Try warmer tone</div>
+        </div>
+      </div>
+      <div class="comparison-col">
+        <div class="comparison-col-label">Reference style</div>
+        <canvas id="after-canvas" width="280" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="improved-section">
+    <div class="improved-header">✨ AI-enhanced version of your drawing</div>
+    <div class="improved-canvas-wrap">
+      <canvas id="improved-canvas" width="640" height="380"></canvas>
+      <div class="delta-badge">+18 pts potential</div>
+    </div>
+    <div class="tip-highlight">
+      <div class="tip-highlight-title">What changed in the enhanced version</div>
+      <div class="tip-row"><span>🌀</span><span>Strokes follow swirling curves like Van Gogh's sky</span></div>
+      <div class="tip-row"><span>🎨</span><span>Cobalt blue and cadmium yellow contrast boosted</span></div>
+      <div class="tip-row"><span>✏️</span><span>Bold dark outlines reinforce the bottle's form</span></div>
+    </div>
+  </div>
+
+  <div class="feedback-cards">
+    <div class="feedback-item">
+      <div class="feedback-item-icon good">🌟</div>
+      <div class="feedback-item-content">
+        <div class="feedback-item-title">Expressive energy <span class="score-badge good">85/100</span></div>
+        <div class="feedback-item-text">Your strokes show real confidence and movement — this is the core of Van Gogh's style. The overall energy reads as expressive and lively.</div>
+      </div>
+    </div>
+    <div class="feedback-item">
+      <div class="feedback-item-icon improve">🎨</div>
+      <div class="feedback-item-content">
+        <div class="feedback-item-title">Colour temperature <span class="score-badge mid">60/100</span></div>
+        <div class="feedback-item-text">Try pushing your blues cooler (cerulean, prussian) and your highlights warmer (Naples yellow). Van Gogh's magic is in that hot-cold tension.</div>
+      </div>
+    </div>
+    <div class="feedback-item">
+      <div class="feedback-item-icon improve">〰️</div>
+      <div class="feedback-item-content">
+        <div class="feedback-item-title">Brushstroke direction <span class="score-badge mid">65/100</span></div>
+        <div class="feedback-item-text">Let your strokes curve and follow the form of the bottle — like water swirling around it. Right now they're mostly straight. Try circular motions next time.</div>
+      </div>
+    </div>
+    <div class="feedback-item">
+      <div class="feedback-item-icon tip">💡</div>
+      <div class="feedback-item-content">
+        <div class="feedback-item-title">Pro tip for next time</div>
+        <div class="feedback-item-text">Before drawing, do 20 seconds of loose swirling motions in the air with your pencil. This warms up your wrist and helps your natural strokes curve naturally.</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="action-btn success" onclick="completeChallenge()">Claim +50 XP 🎉</button>
+  <button class="action-btn secondary" style="margin-top: 8px;" onclick="goHome()">← Back to Home</button>
+</div>
+
+<div class="screen" id="screen-profile">
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="profile-avatar">A</div>
+
+      <div class="profile-meta">
+        <div class="profile-name">Alex Rivera</div>
+        <div class="profile-handle">@alexdraws</div>
+        <div class="profile-bio">
+          Building a daily creative habit one spark at a time ✨
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-stats-grid">
+      <div class="profile-stat-box">
+        <div class="profile-stat-num">7</div>
+        <div class="profile-stat-label">Day Streak</div>
+      </div>
+      <div class="profile-stat-box">
+        <div class="profile-stat-num">340</div>
+        <div class="profile-stat-label">XP</div>
+      </div>
+      <div class="profile-stat-box">
+        <div class="profile-stat-num">12</div>
+        <div class="profile-stat-label">Prompts Done</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top: 1.25rem;">Achievements</div>
+  <div class="achievements-row">
+    <div class="achievement">
+      <div class="ach-icon">🎨</div>
+      <div class="ach-name">First Stroke</div>
+      <div class="ach-desc">Completed first prompt</div>
+    </div>
+    <div class="achievement">
+      <div class="ach-icon">🔥</div>
+      <div class="ach-name">Week Warrior</div>
+      <div class="ach-desc">7-day streak</div>
+    </div>
+    <div class="achievement locked">
+      <div class="ach-icon">🌟</div>
+      <div class="ach-name">Master Eye</div>
+      <div class="ach-desc">Score 90+ on any</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top: 1.25rem;">Creative Progress</div>
+  <div class="profile-list-card">
+    <div class="profile-list-row">
+      <span>Current level</span>
+      <strong>Level 3 — Apprentice Artist</strong>
+    </div>
+    <div class="profile-list-row">
+      <span>Favorite style</span>
+      <strong>Post-Impressionism</strong>
+    </div>
+    <div class="profile-list-row">
+      <span>Creative streak</span>
+      <strong>7 days in a row</strong>
+    </div>
+    <div class="profile-list-row">
+      <span>Prompts explored</span>
+      <strong>12 completed</strong>
+    </div>
+  </div>
+  
+<div class="section-title" style="margin-top: 1.25rem;">Previous Challenges</div>
+<div class="challenge-archive">
+  <div class="archive-card" onclick="openChallengeArchive('photo-story')">
+    <div class="archive-type-badge photography">Photography</div>
+    <div class="archive-title-row">
+      <div class="archive-title">Photo Story in 3 Shots</div>
+      <div class="achievement-tooltip">
+        <span class="archive-achievement">📸</span>
+        <span class="tooltip-text">Visual Storyteller — completed a narrative photography prompt.</span>
+      </div>
+    </div>
+    <div class="archive-desc">
+      Capture a moment from your day using only three photos that tell a beginning, middle, and end.
+    </div>
+    <div class="archive-meta">
+      <span>Completed 3 days ago</span>
+    </div>
+  </div>
+
+  <div class="archive-card" onclick="openChallengeArchive('problem-object')">
+    <div class="archive-type-badge design">Graphic Design</div>
+    <div class="archive-title-row">
+      <div class="archive-title">Design a Problem-Solving Object</div>
+      <div class="achievement-tooltip">
+        <span class="archive-achievement">🧠</span>
+        <span class="tooltip-text">Creative Solver — turned a real-life problem into a design concept.</span>
+      </div>
+    </div>
+    <div class="archive-desc">
+      Sketch or mock up an object that solves a problem you faced today.
+    </div>
+    <div class="archive-meta">
+      <span>Completed 1 week ago</span>
+    </div>
+  </div>
+
+  <div class="archive-card" onclick="openChallengeArchive('three-sentences')">
+    <div class="archive-type-badge writing">Writing</div>
+    <div class="archive-title-row">
+      <div class="archive-title">Three-Sentence World</div>
+      <div class="achievement-tooltip">
+        <span class="archive-achievement">✍️</span>
+        <span class="tooltip-text">Tiny Worldbuilder — created a full idea with extreme brevity.</span>
+      </div>
+    </div>
+    <div class="archive-desc">
+      Create a tiny fictional world using only three sentences.
+    </div>
+    <div class="archive-meta">
+      <span>Completed 9 days ago</span>
+    </div>
+  </div>
+
+  <div class="archive-card" onclick="openChallengeArchive('three-shapes')">
+    <div class="archive-type-badge art">Art</div>
+    <div class="archive-title-row">
+      <div class="archive-title">Only Three Shapes</div>
+      <div class="achievement-tooltip">
+        <span class="archive-achievement">🎨</span>
+        <span class="tooltip-text">Shape Composer — expressed mood using a minimal visual vocabulary.</span>
+      </div>
+    </div>
+    <div class="archive-desc">
+      Make a composition using only three shapes and color to communicate mood.
+    </div>
+    <div class="archive-meta">
+      <span>Completed 2 weeks ago</span>
+    </div>
+  </div>
+
+  <div class="archive-card" onclick="openChallengeArchive('paper-craft')">
+    <div class="archive-type-badge crafts">Crafts</div>
+    <div class="archive-title-row">
+      <div class="archive-title">Paper Prototype</div>
+      <div class="achievement-tooltip">
+        <span class="archive-achievement">✂️</span>
+        <span class="tooltip-text">Hands-On Maker — brought an idea into physical form with simple materials.</span>
+      </div>
+    </div>
+    <div class="archive-desc">
+      Build a quick paper model of a tool, toy, or object you wish existed.
+    </div>
+    <div class="archive-meta">
+      <span>Completed 3 weeks ago</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toast-icon">🔥</span>
+  <span id="toast-msg">7-day streak! Keep it up!</span>
+</div>
+
+<div class="celebration" id="celebration"></div>
+
+<script>
+let xp = 340;
+let uploaded = false;
+
+function drawVanGoghStyle(canvas, w, h, isRef) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = w;
+  canvas.height = h;
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+  sky.addColorStop(0, '#0a1628');
+  sky.addColorStop(0.5, '#1a3a6b');
+  sky.addColorStop(1, '#2a5298');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  function drawSwirl(cx, cy, r, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = isRef ? 2.5 : 2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath();
+      const angle = (i / 12) * Math.PI * 2;
+      const nx = cx + Math.cos(angle) * r;
+      const ny = cy + Math.sin(angle) * r * 0.6;
+      ctx.moveTo(cx, cy);
+      ctx.bezierCurveTo(nx * 0.6, ny * 0.6, nx * 0.9, ny * 0.9, nx, ny);
+      ctx.stroke();
+    }
+  }
+  const stars = [[w*0.15,h*0.12],[w*0.3,h*0.08],[w*0.5,h*0.15],[w*0.7,h*0.1],[w*0.85,h*0.18]];
+  stars.forEach(([sx,sy]) => {
+    const g = ctx.createRadialGradient(sx,sy,0,sx,sy,12);
+    g.addColorStop(0,'#FFFDE7');
+    g.addColorStop(0.3,'rgba(255,238,88,0.6)');
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle = g;
+    ctx.fillRect(sx-14,sy-14,28,28);
+    drawSwirl(sx,sy,8,'rgba(255,238,88,0.5)');
+  });
+  ctx.fillStyle = '#1a2a1a';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.bezierCurveTo(w*0.1, h*0.65, w*0.2, h*0.6, w*0.3, h*0.65);
+  ctx.bezierCurveTo(w*0.4, h*0.7, w*0.5, h*0.75, w, h*0.7);
+  ctx.lineTo(w, h);
+  ctx.fill();
+  if (isRef) {
+    ctx.fillStyle = '#1a3a1a';
+    ctx.beginPath();
+    ctx.moveTo(w*0.1, h*0.65);
+    ctx.bezierCurveTo(w*0.08,h*0.4, w*0.12,h*0.2, w*0.1,h*0.05);
+    ctx.bezierCurveTo(w*0.15,h*0.2, w*0.18,h*0.4, w*0.15,h*0.65);
+    ctx.fill();
+  }
+}
+
+function drawBottle(canvas, style) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  drawVanGoghStyle(canvas, w, h, false);
+  const bx = w/2, by = h*0.55, bw = w*0.2, bh = h*0.55;
+  if (style === 'user') {
+    ctx.strokeStyle = '#5D4037';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = 'rgba(100,149,237,0.7)';
+    ctx.beginPath();
+    ctx.roundRect(bx-bw/2, by-bh/2, bw, bh, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#888';
+    ctx.fillRect(bx-bw*0.35, by-bh/2-h*0.04, bw*0.7, h*0.05);
+    ctx.strokeRect(bx-bw*0.35, by-bh/2-h*0.04, bw*0.7, h*0.05);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1.5;
+    for(let i=0; i<5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(bx-bw*0.3, by-bh*0.4+i*bh*0.18);
+      ctx.lineTo(bx+bw*0.3, by-bh*0.4+i*bh*0.18);
+      ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = '#2C1810';
+    ctx.lineWidth = 4;
+    ctx.fillStyle = 'rgba(65,105,225,0.75)';
+    ctx.beginPath();
+    ctx.roundRect(bx-bw/2, by-bh/2, bw, bh, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5D4037';
+    ctx.beginPath();
+    ctx.roundRect(bx-bw*0.35, by-bh/2-h*0.05, bw*0.7, h*0.06, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2;
+    const strokes = ['rgba(255,238,88,0.7)','rgba(100,181,246,0.7)','rgba(255,183,77,0.6)'];
+    for(let s=0; s<15; s++) {
+      ctx.strokeStyle = strokes[s%3];
+      ctx.beginPath();
+      const sy2 = by - bh*0.45 + s*(bh*0.95/15);
+      const dir = s%2===0?1:-1;
+      ctx.moveTo(bx-bw*0.35, sy2);
+      ctx.bezierCurveTo(bx-bw*0.1, sy2+dir*8, bx+bw*0.1, sy2-dir*8, bx+bw*0.35, sy2);
+      ctx.stroke();
+    }
+    const hl = ctx.createLinearGradient(bx-bw/2, 0, bx+bw/2, 0);
+    hl.addColorStop(0,'rgba(255,255,255,0.0)');
+    hl.addColorStop(0.25,'rgba(255,255,255,0.25)');
+    hl.addColorStop(0.5,'rgba(255,255,255,0.0)');
+    ctx.fillStyle = hl;
+    ctx.fillRect(bx-bw/2, by-bh/2, bw, bh);
+  }
+}
+
+function initCanvases() {
+  drawVanGoghStyle(document.getElementById('vangogh-preview'), 680, 280, true);
+  drawVanGoghStyle(document.getElementById('ref-small'), 180, 180, true);
+  drawBottle(document.getElementById('user-drawing'), 'user');
+  drawBottle(document.getElementById('before-canvas'), 'user');
+  drawVanGoghStyle(document.getElementById('after-canvas'), 280, 300, true);
+  drawBottle(document.getElementById('improved-canvas'), 'enhanced');
+}
+
+function goToPrompt() { showScreen('prompt'); }
+function goHome() { showScreen('home'); }
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+
+  document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+  if (name === 'profile') {
+    document.getElementById('tab-profile').classList.add('active');
+  } else {
+    document.getElementById('tab-home').classList.add('active');
+  }
+
+  window.scrollTo(0, 0);
+}
+
+function simulateUpload() {
+  if (uploaded) return;
+  uploaded = true;
+  document.getElementById('upload-area').style.display = 'none';
+  document.getElementById('uploaded-preview').style.display = 'block';
+  const btn = document.getElementById('analyze-btn');
+  btn.className = 'action-btn primary';
+  btn.textContent = 'Get AI Feedback →';
+  showToast('📷', 'Drawing uploaded! Ready for AI feedback.');
+}
+
+function goToFeedback() {
+  if (!uploaded) return;
+  showScreen('feedback');
+  setTimeout(() => {
+    const arc = document.getElementById('score-arc');
+    if (arc) { arc.style.strokeDashoffset = '295'; setTimeout(() => { arc.style.strokeDashoffset = '89'; }, 100); }
+  }, 200);
+}
+
+function completeChallenge() {
+  xp += 50;
+  document.getElementById('xp-count').textContent = xp;
+  document.getElementById('xp-bar').style.width = Math.min(100, (xp/500*100)) + '%';
+  celebrate();
+  showToast('⚡', '+50 XP earned! Streak continues 🔥');
+  setTimeout(() => showScreen('home'), 2000);
+}
+
+function goToProfile() { showScreen('profile'); }
+
+function showToast(icon, msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function celebrate() {
+  const colors = ['#FFD93D','#FF6B35','#4CAF50','#4A90D9','#7C5CBF','#FF4757'];
+  const cel = document.getElementById('celebration');
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random()*100 + 'vw';
+    piece.style.top = '-10px';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.animationDelay = Math.random()*1.5 + 's';
+    piece.style.transform = 'rotate(' + Math.random()*360 + 'deg)';
+    cel.appendChild(piece);
+  }
+  setTimeout(() => cel.innerHTML = '', 4000);
+}
+
+window.addEventListener('load', () => {
+  initCanvases();
+  setTimeout(() => showToast('🔥', '7-day streak! Keep it up!'), 1000);
+});
+</script>
+</body>
+</html>

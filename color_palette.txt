@@ -1,0 +1,7 @@
+SparkBook Color Palette
+
+Orange: #db4d20
+Rich Mahogany: #3C1518
+Slate Grey: #63768D
+Light Blue: #B8D8D8
+Platinum: #F0F6F6
